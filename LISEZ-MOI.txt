@@ -1,0 +1,10 @@
+Station météo de Clouange
+
+Le fichier index.html contient toute l'application. Aucune installation de logiciel ni clé API nécessaire. Une connexion Internet est requise pour les données météo.
+
+1. Décompressez l'archive sur votre Mac.
+2. Double-cliquez sur index.html pour essayer dans votre navigateur sur le Mac.
+3. Pour l'utiliser sur l'iPad, hébergez index.html sur un site HTTPS (par exemple GitHub Pages). Le fichier doit être accessible par une adresse web. Ouvrez cette adresse dans Safari sur l'iPad, puis Partager > Sur l'écran d'accueil.
+4. Gardez l'application ouverte pour l'actualisation toutes les 15 minutes. iOS peut suspendre les mises à jour en arrière-plan.
+
+Les coordonnées de Clouange sont approximatives et les données proviennent de modèles météo, pas d'un capteur physique. Source : https://open-meteo.com/ (usage personnel non commercial, conditions du service applicables).
