@@ -1,6 +1,127 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#101c30"><title>Station météo</title><style>
-*{box-sizing:border-box}body{margin:0;background:#101c30;color:#f1f5ff;font:16px -apple-system,BlinkMacSystemFont,Arial,sans-serif;padding:18px}header,.line{display:flex;align-items:center;justify-content:space-between}h1{font-size:28px;margin:0}h2{font-size:19px;margin:0 0 12px}.muted{color:#aabbd2;font-size:13px}.panel{background:#1c2d47;border-radius:16px;padding:15px;margin-top:12px}.hero{background:linear-gradient(120deg,#244c76,#1a304f);display:flex;align-items:center;justify-content:space-between}.temp{font-size:60px;font-weight:600;line-height:1.1}.grid{display:flex;flex-wrap:wrap;margin:0 -4px}.tile{width:calc(25% - 8px);margin:4px;padding:12px;background:#1c2d47;border-radius:12px}.val{font-size:23px;font-weight:600;margin-top:4px}.hours,.days{display:flex;justify-content:space-between;text-align:center}.item{flex:1;min-width:0;font-size:14px}.emoji{font-size:27px;margin:5px 0}.days .item{border-right:1px solid #334760}.days .item:last-child{border:0}button{background:#355d85;border:0;border-radius:9px;color:white;padding:8px 12px;font-size:14px}svg{width:100%;height:100px;display:block}#status{margin-top:10px} @media(max-width:600px){body{padding:10px}.tile{width:calc(50% - 8px)}.temp{font-size:46px}.item{font-size:11px}.emoji{font-size:20px}}
-</style></head><body><header><div><h1>Clouange</h1><div class="muted" id="clock"></div></div><button id="refresh">Actualiser</button></header><section class="panel hero"><div><div class="temp" id="temp">—</div><div id="desc">Chargement…</div><div class="muted" id="feel"></div></div><div id="symbol" style="font-size:64px">☁️</div></section><div class="grid" id="metrics"></div><section class="panel"><h2>Températures · 24 h</h2><svg id="graph" viewBox="0 0 600 100" preserveAspectRatio="none"></svg><div class="hours" id="hours"></div></section><section class="panel"><h2>Prévisions · 7 jours</h2><div class="days" id="days"></div></section><div class="muted" id="status">Source : Open-Meteo</div><script>
-(function(){var $=function(id){return document.getElementById(id)};var days=['Dim.','Lun.','Mar.','Mer.','Jeu.','Ven.','Sam.'];var busy=false;function clock(){var d=new Date();$('clock').textContent=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})+' · '+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});}function weather(c,night){if(c===0)return [night?'🌙':'☀️','Ciel dégagé'];if(c<=2)return ['🌤️','Éclaircies'];if(c===3)return ['☁️','Couvert'];if(c<=48)return ['🌫️','Brouillard'];if(c<=57)return ['🌦️','Bruine'];if(c<=67)return ['🌧️','Pluie'];if(c<=77)return ['🌨️','Neige'];if(c<=82)return ['🌧️','Averses'];if(c<=86)return ['🌨️','Averses de neige'];return ['⛈️','Orage'];}function num(v,u){return v==null?'—':Math.round(v)+u;}function wind(v){if(v==null)return '—';return ['N','NE','E','SE','S','SO','O','NO'][Math.round(v/45)%8];}function time(v){return v?v.slice(11,16):'—';}function tile(label,value){return '<div class="tile"><div class="muted">'+label+'</div><div class="val">'+value+'</div></div>';}function render(data){var c=data.current,h=data.hourly,d=data.daily,w=weather(c.weather_code,!c.is_day);$('temp').textContent=num(c.temperature_2m,' °C');$('desc').textContent=w[1];$('symbol').textContent=w[0];$('feel').textContent='Ressenti : '+num(c.apparent_temperature,' °C');var idx=0;while(idx<h.time.length-1&&h.time[idx+1]<=c.time)idx++;$('metrics').innerHTML=tile('Point de rosée',num(c.dew_point_2m,' °C'))+tile('Humidité',num(c.relative_humidity_2m,' %'))+tile('Pression',num(c.pressure_msl,' hPa'))+tile('Vent',num(c.wind_speed_10m,' km/h')+' '+wind(c.wind_direction_10m))+tile('Rafales',num(c.wind_gusts_10m,' km/h'))+tile('Risque de pluie',num(h.precipitation_probability[idx],' %'))+tile('Lever du soleil',time(d.sunrise[0]))+tile('Coucher du soleil',time(d.sunset[0]));var vals=h.temperature_2m.slice(idx,idx+24),min=Math.min.apply(null,vals)-1,max=Math.max.apply(null,vals)+1,pts=vals.map(function(v,i){return [10+i*580/Math.max(1,vals.length-1),90-(v-min)*80/(max-min)];});$('graph').innerHTML='<polyline fill="none" stroke="#69c9ff" stroke-width="3" stroke-linejoin="round" points="'+pts.map(function(p){return p.join(',');}).join(' ')+'"/>';var hours='';for(var i=0;i<vals.length;i+=4){hours+='<div class="item"><span class="muted">'+time(h.time[idx+i])+'</span><br>'+num(vals[i],'°')+'</div>';}$('hours').innerHTML=hours;var out='';for(var j=0;j<d.time.length;j++){var date=new Date(d.time[j]+'T12:00:00');out+='<div class="item">'+(j===0?'Auj.':days[date.getDay()])+'<div class="emoji">'+weather(d.weather_code[j],false)[0]+'</div>'+num(d.temperature_2m_max[j],'°')+'<br><span class="muted">'+num(d.temperature_2m_min[j],'°')+'</span><br><span class="muted">'+num(d.precipitation_probability_max[j],'%')+'</span></div>';}$('days').innerHTML=out;$('status').textContent='Source : Open-Meteo · Mise à jour à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});}
-function load(){if(busy)return;busy=true;$('status').textContent='Actualisation…';var url='https://api.open-meteo.com/v1/forecast?latitude=49.268&longitude=6.035&timezone=Europe%2FParis&forecast_days=7&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,dew_point_2m&hourly=temperature_2m,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max';var x=new XMLHttpRequest();x.open('GET',url,true);x.timeout=20000;x.onload=function(){busy=false;try{if(x.status!==200)throw Error();render(JSON.parse(x.responseText));}catch(e){$('status').textContent='Erreur météo. Vérifie la connexion Internet et réessaie.';}};x.onerror=x.ontimeout=function(){busy=false;$('status').textContent='Connexion impossible. Réessaie avec Actualiser.';};x.send();}$('refresh').onclick=load;clock();setInterval(clock,1000);load();setInterval(load,900000);})();
-</script></body></html>
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#030b1a">
+<title>Station météo · Clouange</title>
+<style>
+:root{--bg:#030916;--panel:rgba(8,25,48,.94);--edge:#173d61;--blue:#16a9f5;--cyan:#39d0f2;--text:#f2f7ff;--muted:#9bb2cc;--orange:#ffab18}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;min-height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif}
+body{padding:12px;background:radial-gradient(ellipse at 50% 35%,#102d50 0,#06152b 42%,#020713 100%);background-attachment:fixed}
+.app{max-width:1400px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 10px}
+.brand{font-size:clamp(22px,3vw,34px);font-weight:700;letter-spacing:.2px}
+.brand small{display:block;color:var(--muted);font-size:13px;font-weight:400;letter-spacing:1.5px}
+.topright{display:flex;align-items:center;gap:18px;text-align:right}
+.date{font-size:clamp(12px,1.7vw,17px);color:#c3d5e9}
+.clock{font-size:clamp(25px,4vw,43px);font-weight:700;letter-spacing:1px}
+button{border:1px solid #23547b;background:#0d2947;color:#eaf6ff;border-radius:10px;padding:8px 11px;font-size:13px}
+.layout{display:grid;grid-template-columns:1.05fr 1fr 1fr;gap:9px}
+.panel{background:linear-gradient(145deg,rgba(13,37,66,.96),rgba(4,15,31,.97));border:1px solid var(--edge);border-radius:15px;padding:12px;box-shadow:0 5px 18px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.035);min-width:0}
+.current{grid-column:1/2;grid-row:1/2;display:flex;align-items:center;gap:12px;min-height:160px}
+.weathericon{font-size:clamp(52px,8vw,82px);filter:drop-shadow(0 0 14px rgba(30,170,255,.25))}
+.temperature{font-size:clamp(45px,7vw,76px);font-weight:700;line-height:1.03;white-space:nowrap}
+.feel{font-size:clamp(14px,1.7vw,19px);color:#c7d9ed;margin-top:5px}
+.condition{font-size:clamp(15px,2vw,20px);color:#d8eaff;margin-top:8px}
+.metrics{grid-column:2/4;grid-row:1/2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.metric{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid rgba(39,102,151,.55);border-radius:12px;background:rgba(1,13,29,.55);min-width:0}
+.mi{font-size:26px;width:32px;text-align:center;flex:none}
+.ml{font-size:12px;color:var(--muted)}
+.mv{font-size:clamp(17px,2.1vw,24px);font-weight:650;margin-top:3px;white-space:nowrap}
+.graphpanel{grid-column:1/3;grid-row:2/3}
+.sunpanel{grid-column:3/4;grid-row:2/3;display:grid;grid-template-columns:1fr 1fr;align-items:center;text-align:center}
+.sunitem{padding:5px}
+.sunitem+ .sunitem{border-left:1px solid #24415f}
+.sunicon{font-size:34px}
+.sunlabel{font-size:13px;color:var(--muted)}
+.suntime{font-size:clamp(22px,3vw,32px);font-weight:700;margin-top:4px}
+h2{font-size:16px;margin:0 0 8px;font-weight:650}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:11px;color:#c5d6e8;margin:2px 0 4px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
+#chart{width:100%;height:145px;display:block}
+.forecast{grid-column:1/3;grid-row:3/4;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.day{text-align:center;padding:8px 2px;border-radius:10px;background:rgba(2,13,28,.55);border:1px solid #183754;min-width:0}
+.dayname{font-size:12px;color:#dcecff}
+.dayicon{font-size:25px;margin:6px 0}
+.daytemp{font-size:14px;font-weight:650;white-space:nowrap}
+.dayrain{font-size:11px;color:var(--muted);margin-top:4px}
+.air{grid-column:3/4;grid-row:3/4;display:flex;align-items:center;gap:12px}
+.airface{font-size:42px}
+.airtitle{font-size:18px;font-weight:700}
+.airdesc{font-size:12px;color:var(--muted);margin-top:3px}
+.bar{height:9px;border-radius:10px;background:linear-gradient(90deg,#35d45b,#c9dc36,#ffb22b,#ed473c);margin-top:10px;position:relative}
+.marker{position:absolute;top:-4px;width:3px;height:17px;background:white;left:8%;box-shadow:0 0 4px #000}
+.status{font-size:11px;color:var(--muted);text-align:right;padding:8px 3px 0}
+@media(max-width:700px){body{padding:8px}.layout{grid-template-columns:1fr 1fr}.current{grid-column:1/3;grid-row:1}.metrics{grid-column:1/3;grid-row:2;grid-template-columns:repeat(2,minmax(0,1fr))}.graphpanel{grid-column:1/3;grid-row:3}.sunpanel{grid-column:1/3;grid-row:4}.forecast{grid-column:1/3;grid-row:5;overflow:hidden}.air{grid-column:1/3;grid-row:6}.topright{gap:8px}}
+@media(min-width:701px) and (max-height:600px){body{padding:7px}.panel{padding:8px}.layout{gap:6px}.current{min-height:125px}.metrics{gap:5px}.metric{padding:6px}.mi{font-size:21px}.graphpanel{padding:8px}#chart{height:112px}.day{padding:5px 1px}.dayicon{margin:3px 0}.status{padding-top:3px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="brand">⌖ Clouange<small>STATION MÉTÉO · MOSelle</small></div>
+  <div class="topright"><div><div class="date" id="date">Chargement…</div><div class="status" id="updated">Connexion aux données météo…</div></div><div class="clock" id="clock">--:--</div><button id="refresh">↻</button></div>
+</header>
+<main class="layout">
+<section class="panel current">
+  <div class="weathericon" id="icon">🌤️</div>
+  <div><div class="temperature" id="temp">--°</div><div class="feel" id="feel">Ressenti : --°</div><div class="condition" id="condition">Chargement…</div></div>
+</section>
+<section class="metrics" id="metrics">
+  <div class="metric"><div class="mi">💧</div><div><div class="ml">Humidité</div><div class="mv">-- %</div></div></div>
+  <div class="metric"><div class="mi">💦</div><div><div class="ml">Point de rosée</div><div class="mv">-- °C</div></div></div>
+  <div class="metric"><div class="mi">◉</div><div><div class="ml">Pression</div><div class="mv">-- hPa</div></div></div>
+  <div class="metric"><div class="mi">☂</div><div><div class="ml">Risque de pluie</div><div class="mv">-- %</div></div></div>
+  <div class="metric"><div class="mi">≋</div><div><div class="ml">Vent</div><div class="mv">-- km/h</div></div></div>
+  <div class="metric"><div class="mi">≋</div><div><div class="ml">Rafales</div><div class="mv">-- km/h</div></div></div>
+</section>
+<section class="panel graphpanel">
+  <h2>Évolution sur 24 heures</h2>
+  <div class="legend"><span><i class="dot" style="background:#ffad19"></i>Température</span><span><i class="dot" style="background:#31c9ef"></i>Point de rosée</span><span><i class="dot" style="background:#168df0"></i>Humidité</span></div>
+  <svg id="chart" viewBox="0 0 700 145" preserveAspectRatio="none" aria-label="Graphique météo"></svg>
+</section>
+<section class="panel sunpanel">
+  <div class="sunitem"><div class="sunicon">🌅</div><div class="sunlabel">Lever du soleil</div><div class="suntime" id="sunrise">--:--</div></div>
+  <div class="sunitem"><div class="sunicon">🌇</div><div class="sunlabel">Coucher du soleil</div><div class="suntime" id="sunset">--:--</div></div>
+</section>
+<section class="panel forecast" id="forecast"></section>
+<section class="panel air">
+  <div class="airface" id="airface">🙂</div><div style="flex:1"><div class="ml">QUALITÉ DE L'AIR · INDICE EUROPÉEN</div><div class="airtitle" id="airtitle">En attente</div><div class="airdesc" id="airdesc">Données de qualité de l'air</div><div class="bar"><span class="marker" id="airmarker"></span></div></div>
+</section>
+</main>
+<div class="status" id="status">Données météo : Open-Meteo · Actualisation automatique toutes les 15 minutes</div>
+</div>
+<script>
+(function(){
+var $=function(id){return document.getElementById(id)},busy=false,lat=49.268,lon=6.035;
+var dayNames=['Dim.','Lun.','Mar.','Mer.','Jeu.','Ven.','Sam.'];
+function pad(n){return n<10?'0'+n:n}
+function tick(){var d=new Date();$('clock').textContent=pad(d.getHours())+':'+pad(d.getMinutes());$('date').textContent=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});}
+function round(v){return v==null||!isFinite(v)?'—':Math.round(v)}
+function hh(v){return v?v.slice(11,16):'—'}
+function dir(v){if(v==null)return '—';return ['N','NE','E','SE','S','SO','O','NO'][Math.round(v/45)%8]}
+function wx(c,night){if(c===0)return [night?'🌙':'☀️','Ciel dégagé'];if(c<=2)return ['🌤️','Éclaircies'];if(c===3)return ['☁️','Couvert'];if(c<=48)return ['🌫️','Brouillard'];if(c<=57)return ['🌦️','Bruine'];if(c<=67)return ['🌧️','Pluie'];if(c<=77)return ['🌨️','Neige'];if(c<=82)return ['🌧️','Averses'];if(c<=86)return ['🌨️','Averses de neige'];return ['⛈️','Orage'];}
+function tile(icon,label,value){return '<div class="metric"><div class="mi">'+icon+'</div><div><div class="ml">'+label+'</div><div class="mv">'+value+'</div></div></div>'}
+function plot(h,start){var count=Math.min(24,h.time.length-start),t=h.temperature_2m.slice(start,start+count),d=h.dew_point_2m.slice(start,start+count),r=h.relative_humidity_2m.slice(start,start+count);if(count<2)return '';
+var all=t.concat(d),lo=Math.floor(Math.min.apply(null,all)-2),hi=Math.ceil(Math.max.apply(null,all)+2),x=function(i){return 35+i*630/(count-1)},y=function(v){return 120-(v-lo)*95/(hi-lo)};
+var s='';for(var k=0;k<4;k++){var yy=20+k*33;s+='<line x1="30" y1="'+yy+'" x2="675" y2="'+yy+'" stroke="#24415f" stroke-width="1"/>';}
+function line(a,color){var p=[];for(var i=0;i<a.length;i++)p.push(x(i)+','+y(a[i]));return '<polyline fill="none" stroke="'+color+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="'+p.join(' ')+'"/>'}
+s+=line(t,'#ffad19')+line(d,'#31c9ef');var hp=[];for(var j=0;j<r.length;j++)hp.push(x(j)+','+(120-r[j]*.95));s+='<polyline fill="none" stroke="#168df0" stroke-width="2.5" points="'+hp.join(' ')+'"/>';
+for(var q=0;q<4;q++){var ix=Math.min(count-1,Math.round(q*(count-1)/3));s+='<text x="'+x(ix)+'" y="141" fill="#9bb2cc" font-size="11" text-anchor="middle">'+hh(h.time[start+ix])+'</text>';}
+return s;}
+function render(data){var c=data.current,h=data.hourly,d=data.daily,w=wx(c.weather_code,!c.is_day),idx=0;while(idx<h.time.length-1&&h.time[idx+1]<=c.time)idx++;
+$('temp').textContent=round(c.temperature_2m)+' °C';$('feel').textContent='Ressenti : '+round(c.apparent_temperature)+' °C';$('condition').textContent=w[1];$('icon').textContent=w[0];
+$('metrics').innerHTML=tile('💧','Humidité',round(c.relative_humidity_2m)+' %')+tile('💦','Point de rosée',round(c.dew_point_2m)+' °C')+tile('◉','Pression',round(c.pressure_msl)+' hPa')+tile('☂','Risque de pluie',round(h.precipitation_probability[idx])+' %')+tile('≋','Vent',round(c.wind_speed_10m)+' km/h · '+dir(c.wind_direction_10m))+tile('≋','Rafales',round(c.wind_gusts_10m)+' km/h');
+$('chart').innerHTML=plot(h,idx);$('sunrise').textContent=hh(d.sunrise[0]);$('sunset').textContent=hh(d.sunset[0]);
+var out='';for(var j=0;j<d.time.length;j++){var date=new Date(d.time[j]+'T12:00:00'),ww=wx(d.weather_code[j],false);out+='<div class="day"><div class="dayname">'+(j===0?'Aujourd’hui':dayNames[date.getDay()])+'</div><div class="dayicon">'+ww[0]+'</div><div class="daytemp">'+round(d.temperature_2m_max[j])+'° / '+round(d.temperature_2m_min[j])+'°</div><div class="dayrain">Pluie '+round(d.precipitation_probability_max[j])+'%</div></div>';}
+$('forecast').innerHTML=out;$('updated').textContent='Actualisé à '+new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});}
+function air(){var url='https://air-quality-api.open-meteo.com/v1/air-quality?latitude='+lat+'&longitude='+lon+'&timezone=Europe%2FParis&hourly=european_aqi,pm2_5,pm10';var x=new XMLHttpRequest();x.open('GET',url,true);x.timeout=15000;x.onload=function(){try{if(x.status!==200)throw Error();var a=JSON.parse(x.responseText),i=0,now=new Date();while(i<a.hourly.time.length-1&&new Date(a.hourly.time[i])<now)i++;var v=a.hourly.european_aqi[i];if(v==null)throw Error();var label=v<=20?'Très bonne':v<=40?'Bonne':v<=60?'Moyenne':v<=80?'Dégradée':v<=100?'Mauvaise':'Très mauvaise';$('airtitle').textContent=label;$('airface').textContent=v<=40?'🙂':v<=60?'😐':'😷';$('airdesc').textContent='Indice : '+round(v)+' / 100 · PM2.5 : '+round(a.hourly.pm2_5[i])+' µg/m³';$('airmarker').style.left=Math.min(98,Math.max(1,v))+'%';}catch(e){$('airtitle').textContent='Indisponible';$('airdesc').textContent='Qualité de l’air non reçue';}};x.onerror=x.ontimeout=function(){$('airtitle').textContent='Indisponible';};x.send();}
+function load(){if(busy)return;busy=true;$('status').textContent='Actualisation des données…';var url='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&timezone=Europe%2FParis&forecast_days=7&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,dew_point_2m&hourly=temperature_2m,dew_point_2m,relative_humidity_2m,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max';var x=new XMLHttpRequest();x.open('GET',url,true);x.timeout=20000;x.onload=function(){busy=false;try{if(x.status!==200)throw Error();render(JSON.parse(x.responseText));$('status').textContent='Open-Meteo · Actualisation automatique toutes les 15 minutes';}catch(e){$('status').textContent='Erreur météo. Vérifie la connexion puis actualise.';}};x.onerror=x.ontimeout=function(){busy=false;$('status').textContent='Connexion impossible. Réessaie avec ↻.';};x.send();air();}
+$('refresh').onclick=load;tick();setInterval(tick,1000);load();setInterval(load,900000);
+})();
+</script>
+</body></html>
