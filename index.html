@@ -14,24 +14,24 @@ html,body{margin:0;width:100%;min-height:100%;background:var(--bg);color:var(--t
 body{padding:12px;background:radial-gradient(ellipse at 50% 35%,#102d50 0,#06152b 42%,#020713 100%);background-attachment:fixed}
 .app{max-width:1400px;margin:0 auto}
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 2px 10px}
-.brand{font-size:clamp(22px,3vw,34px);font-weight:700;letter-spacing:.2px}
+.brand{font-size:22px;font-size:3vw;font-size:clamp(22px,3vw,34px);font-weight:700;letter-spacing:.2px}
 .brand small{display:block;color:var(--muted);font-size:13px;font-weight:400;letter-spacing:1.5px}
 .topright{display:flex;align-items:center;gap:18px;text-align:right}
-.date{font-size:clamp(12px,1.7vw,17px);color:#c3d5e9}
-.clock{font-size:clamp(25px,4vw,43px);font-weight:700;letter-spacing:1px}
+.date{font-size:12px;font-size:1.7vw;font-size:clamp(12px,1.7vw,17px);color:#c3d5e9}
+.clock{font-size:25px;font-size:4vw;font-size:clamp(25px,4vw,43px);font-weight:700;letter-spacing:1px}
 button{border:1px solid #23547b;background:#0d2947;color:#eaf6ff;border-radius:10px;padding:8px 11px;font-size:13px}
 .layout{display:grid;grid-template-columns:1.05fr 1fr 1fr;gap:9px}
 .panel{background:linear-gradient(145deg,rgba(13,37,66,.96),rgba(4,15,31,.97));border:1px solid var(--edge);border-radius:15px;padding:12px;box-shadow:0 5px 18px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.035);min-width:0}
 .current{grid-column:1/2;grid-row:1/2;display:flex;align-items:center;gap:12px;min-height:160px}
-.weathericon svg{width:clamp(55px,8vw,85px);height:auto}.weathericon{font-size:clamp(52px,8vw,82px);filter:drop-shadow(0 0 14px rgba(30,170,255,.25))}
-.temperature{font-size:clamp(45px,7vw,76px);font-weight:700;line-height:1.03;white-space:nowrap}
-.feel{font-size:clamp(14px,1.7vw,19px);color:#c7d9ed;margin-top:5px}
-.condition{font-size:clamp(15px,2vw,20px);color:#d8eaff;margin-top:8px}
+.weathericon svg{width:55px;width:8vw;width:clamp(55px,8vw,85px);height:auto}.weathericon{font-size:52px;font-size:8vw;font-size:clamp(52px,8vw,82px);filter:drop-shadow(0 0 14px rgba(30,170,255,.25))}
+.temperature{font-size:45px;font-size:7vw;font-size:clamp(45px,7vw,76px);font-weight:700;line-height:1.03;white-space:nowrap}
+.feel{font-size:14px;font-size:1.7vw;font-size:clamp(14px,1.7vw,19px);color:#c7d9ed;margin-top:5px}
+.condition{font-size:15px;font-size:2vw;font-size:clamp(15px,2vw,20px);color:#d8eaff;margin-top:8px}
 .metrics{grid-column:2/4;grid-row:1/2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .metric{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid rgba(39,102,151,.55);border-radius:12px;background:rgba(1,13,29,.55);min-width:0}
 .mi svg,.sunicon svg,.dayicon svg,.airface svg{width:100%;height:auto;display:block}.sunicon{width:40px;margin:auto}.dayicon{width:32px;margin:6px auto}.airface{width:44px;flex:none}.mi{font-size:26px;width:32px;text-align:center;flex:none}
 .ml{font-size:12px;color:var(--muted)}
-.mv{font-size:clamp(17px,2.1vw,24px);font-weight:650;margin-top:3px;white-space:nowrap}
+.mv{font-size:17px;font-size:2.1vw;font-size:clamp(17px,2.1vw,24px);font-weight:650;margin-top:3px;white-space:nowrap}
 .graphpanel{grid-column:1/3;grid-row:2/3}
 .sunpanel{grid-column:3/4;grid-row:2/3;display:grid;grid-template-columns:1fr 1fr;align-items:center;text-align:center}
 .daylight{grid-column:1/3;font-size:13px;color:var(--cyan);border-top:1px solid #24415f;padding:8px}.sunitem{padding:5px}
@@ -39,7 +39,7 @@ button{border:1px solid #23547b;background:#0d2947;color:#eaf6ff;border-radius:1
 .sunicon{font-size:34px}
 .moonitem{grid-column:1/3;display:flex;align-items:center;justify-content:center;gap:12px;border-top:1px solid #24415f;padding:8px;text-align:left}.moonicon{width:48px;flex:none}.moonicon svg{width:100%;display:block}.moonphase{font-size:17px;font-weight:650;margin:2px 0}
 .sunlabel{font-size:13px;color:var(--muted)}
-.suntime{font-size:clamp(22px,3vw,32px);font-weight:700;margin-top:4px}
+.suntime{font-size:22px;font-size:3vw;font-size:clamp(22px,3vw,32px);font-weight:700;margin-top:4px}
 h2{font-size:16px;margin:0 0 8px;font-weight:650}
 .legend{display:flex;flex-wrap:wrap;gap:12px;font-size:11px;color:#c5d6e8;margin:2px 0 4px}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}
@@ -59,6 +59,12 @@ h2{font-size:16px;margin:0 0 8px;font-weight:650}
 .status{font-size:11px;color:var(--muted);text-align:right;padding:8px 3px 0}
 @media(max-width:700px){body{padding:8px}.layout{grid-template-columns:1fr 1fr}.current{grid-column:1/3;grid-row:1}.metrics{grid-column:1/3;grid-row:2;grid-template-columns:repeat(2,minmax(0,1fr))}.graphpanel{grid-column:1/3;grid-row:3}.sunpanel{grid-column:1/3;grid-row:4}.forecast{grid-column:1/3;grid-row:5;overflow:hidden}.air{grid-column:1/3;grid-row:6}.topright{gap:8px}}
 @media(min-width:701px) and (max-height:600px){body{padding:7px}.panel{padding:8px}.layout{gap:6px}.current{min-height:125px}.metrics{gap:5px}.metric{padding:6px}.mi{font-size:21px}.graphpanel{padding:8px}#chart{height:140px}.day{padding:5px 1px}.dayicon{margin:3px 0}.status{padding-top:3px}}
+/* Compatibilité iOS 12 : espacements flex sans gap. */
+header .topright > * + * { margin-left:18px; }
+.current > * + *, .metric > * + *, .air > * + *, .moonitem > * + * { margin-left:10px; }
+.weathericon { flex:0 0 auto; }
+.weathericon svg { display:block; }
+@media (max-width:700px) { header .topright > * + * { margin-left:8px; } }
 </style>
 </head>
 <body>
@@ -191,8 +197,8 @@ setChart(plot(h,idx));$('sunrise').textContent=hh(d.sunrise[1]);$('sunset').text
 var out='';for(var j=1;j<d.time.length;j++){var date=new Date(localTime(d.time[j]+'T12:00')),ww=wx(d.weather_code[j],false);out+='<div class="day"><div class="dayname">'+(j===1?'Aujourd’hui':dayNames[date.getUTCDay()])+'</div><div class="dayicon">'+ww[0]+'</div><div class="daytemp">'+round(d.temperature_2m_max[j])+'° / '+round(d.temperature_2m_min[j])+'°</div><div class="dayrain">Pluie '+round(d.precipitation_probability_max[j])+'%</div></div>';}
 $('forecast').innerHTML=out;$('updated').textContent='Actualisé à '+pad(new Date().getHours())+':'+pad(new Date().getMinutes());}
 function air(){var url='https://air-quality-api.open-meteo.com/v1/air-quality?latitude='+lat+'&longitude='+lon+'&timezone=Europe%2FParis&hourly=european_aqi,pm2_5,pm10';var x=new XMLHttpRequest();x.open('GET',url,true);x.timeout=15000;x.onload=function(){try{if(x.status!==200)throw Error();var a=JSON.parse(x.responseText),i=0,now=new Date();while(i<a.hourly.time.length-1&&localTime(a.hourly.time[i])<Date.UTC(now.getFullYear(),now.getMonth(),now.getDate(),now.getHours(),now.getMinutes()))i++;var v=a.hourly.european_aqi[i];if(v==null)throw Error();var label=v<=20?'Très bonne':v<=40?'Bonne':v<=60?'Moyenne':v<=80?'Dégradée':v<=100?'Mauvaise':'Très mauvaise';$('airtitle').textContent=label;$('airface').innerHTML=svg('<circle cx="32" cy="32" r="24" fill="none" stroke="'+(v<=20?'#35d45b':v<=40?'#a6d83d':v<=60?'#ffbf35':v<=80?'#ff8735':'#ed473c')+'" stroke-width="6"/><path d="M15 26h25 M12 33h34 M18 40h21" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>');$('airdesc').textContent='Indice : '+round(v)+' / 100 · PM2.5 : '+round(a.hourly.pm2_5[i])+' µg/m³';$('airmarker').style.left=Math.min(98,Math.max(1,v))+'%';}catch(e){$('airtitle').textContent='Indisponible';$('airdesc').textContent='Qualité de l’air non reçue';}};x.onerror=x.ontimeout=function(){$('airtitle').textContent='Indisponible';};x.send();}
-function load(){if(busy)return;busy=true;$('status').textContent='Actualisation des données…';var url='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&timezone=Europe%2FParis&forecast_days=7&past_days=1&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,dew_point_2m&hourly=temperature_2m,pressure_msl,dew_point_2m,relative_humidity_2m,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max';var x=new XMLHttpRequest();x.open('GET',url,true);x.timeout=20000;x.onload=function(){busy=false;try{if(x.status!==200)throw Error();render(JSON.parse(x.responseText));$('status').textContent='Open-Meteo · Actualisation automatique toutes les 15 minutes';}catch(e){$('status').textContent='Erreur météo. Vérifie la connexion puis actualise.';}};x.onerror=x.ontimeout=function(){busy=false;$('status').textContent='Connexion impossible. Réessaie avec ↻.';};x.send();air();}
-$('riseicon').innerHTML=svg('<path d="M8 45h48" stroke="#80b9df" stroke-width="3"/><path d="M18 44a14 14 0 0 1 28 0" fill="#ffb632"/><path d="M32 8v17 M25 15l7-7 7 7" fill="none" stroke="#ffb632" stroke-width="3"/>');$('seticon').innerHTML=svg('<path d="M8 45h48" stroke="#80b9df" stroke-width="3"/><path d="M18 44a14 14 0 0 1 28 0" fill="#ffb632"/><path d="M32 8v17 M25 18l7 7 7-7" fill="none" stroke="#ffb632" stroke-width="3"/>');$('refresh').onclick=load;tick();setInterval(tick,1000);load();setInterval(load,900000);
+function load(){if(busy)return;busy=true;$('status').textContent='Actualisation des données…';var url='https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&timezone=Europe%2FParis&forecast_days=7&past_days=1&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m,dew_point_2m&hourly=temperature_2m,pressure_msl,dew_point_2m,relative_humidity_2m,precipitation_probability&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max';var x=new XMLHttpRequest();x.open('GET',url,true);x.timeout=20000;x.onload=function(){busy=false;try{if(x.status!==200)throw Error('HTTP '+x.status);render(JSON.parse(x.responseText));$('status').textContent='Open-Meteo · Actualisation automatique toutes les 15 minutes';}catch(e){$('status').textContent='Erreur météo : '+(e.message||String(e))+' · HTTP '+x.status;}};x.onerror=x.ontimeout=function(){busy=false;$('status').textContent='Connexion météo impossible (réseau ou délai dépassé).';};x.send();air();}
+$('riseicon').innerHTML=svg('<path d="M8 45h48" stroke="#80b9df" stroke-width="3"/><path d="M18 44a14 14 0 0 1 28 0" fill="#ffb632"/><path d="M32 8v17 M25 15l7-7 7 7" fill="none" stroke="#ffb632" stroke-width="3"/>');$('seticon').innerHTML=svg('<path d="M8 45h48" stroke="#80b9df" stroke-width="3"/><path d="M18 44a14 14 0 0 1 28 0" fill="#ffb632"/><path d="M32 8v17 M25 18l7 7 7-7" fill="none" stroke="#ffb632" stroke-width="3"/>');$('icon').innerHTML=svg(cloud);$('refresh').onclick=load;tick();setInterval(tick,1000);load();setInterval(load,900000);
 })();
 </script>
 </body></html>
