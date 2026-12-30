@@ -62,8 +62,10 @@ h2{font-size:16px;margin:0 0 8px;font-weight:650}
 /* Compatibilité iOS 12 : espacements flex sans gap. */
 header .topright > * + * { margin-left:18px; }
 .current > * + *, .metric > * + *, .air > * + *, .moonitem > * + * { margin-left:10px; }
-.weathericon { flex:0 0 auto; }
-.weathericon svg { display:block; }
+/* Icône météo actuelle : dimensions fixes pour Safari iOS 12 */
+#icon { width:64px; height:64px; min-width:64px; min-height:64px; flex:0 0 64px; display:block; line-height:0; }
+#icon svg { display:block; width:64px; height:64px; }
+.weathericon { flex:0 0 64px; }
 @media (max-width:700px) { header .topright > * + * { margin-left:8px; } }
 </style>
 </head>
@@ -135,6 +137,7 @@ var cloud='<path d="M15 46a11 11 0 0 1-1-22 16 16 0 0 1 30-2 12 12 0 1 1 5 24z" 
 var rain='<g stroke="#36c8f5" stroke-width="3" stroke-linecap="round"><path d="M21 50l-3 7 M34 50l-3 7 M47 50l-3 7"/></g>';
 var snow='<g fill="#e1f4ff"><circle cx="20" cy="54" r="3"/><circle cx="33" cy="58" r="3"/><circle cx="46" cy="53" r="3"/></g>';
 function wx(c,night){
+ c=Number(c); night=!!night;
  if(c===0)return [svg(night?moon:sun),'Ciel dégagé'];
  if(c<=2)return [svg('<g transform="translate(12,-5) scale(.8)">'+(night?moon:sun)+'</g>'+cloud),'Éclaircies'];
  if(c===3)return [svg(cloud),'Couvert'];
@@ -191,7 +194,7 @@ function daylight(d){
  $('daylight').textContent='Durée du jour : '+Math.floor(duration/60)+' h '+pad(Math.round(duration%60))+' · '+(delta===null?'Écart veille indisponible':(delta>0?'Gain':delta<0?'Perte':'Écart')+' : '+abs+' min');
 }
 function render(data){var c=data.current,h=data.hourly,d=data.daily,w=wx(c.weather_code,!c.is_day),idx=0;while(idx<h.time.length-1&&h.time[idx+1]<=c.time)idx++;
-$('temp').textContent=round(c.temperature_2m)+' °C';$('feel').textContent='Ressenti : '+round(c.apparent_temperature)+' °C';$('condition').textContent=w[1];$('icon').innerHTML=w[0];
+$('temp').textContent=round(c.temperature_2m)+' °C';$('feel').textContent='Ressenti : '+round(c.apparent_temperature)+' °C';$('condition').textContent=w[1];$('icon').innerHTML=w[0];$('icon').style.display='block';$('icon').style.width='64px';$('icon').style.height='64px';
 $('metrics').innerHTML=tile(icons.humidity,'Humidité',round(c.relative_humidity_2m)+' %')+tile(icons.dew,'Point de rosée',round(c.dew_point_2m)+' °C')+tile(icons.pressure,'Pression',round(c.pressure_msl)+' hPa')+tile(icons.rain,'Risque de pluie',round(h.precipitation_probability[idx])+' %')+tile(icons.wind,'Vent',round(c.wind_speed_10m)+' km/h · '+dir(c.wind_direction_10m))+tile(icons.gust,'Rafales',round(c.wind_gusts_10m)+' km/h');
 setChart(plot(h,idx));$('sunrise').textContent=hh(d.sunrise[1]);$('sunset').textContent=hh(d.sunset[1]);daylight(d);
 var out='';for(var j=1;j<d.time.length;j++){var date=new Date(localTime(d.time[j]+'T12:00')),ww=wx(d.weather_code[j],false);out+='<div class="day"><div class="dayname">'+(j===1?'Aujourd’hui':dayNames[date.getUTCDay()])+'</div><div class="dayicon">'+ww[0]+'</div><div class="daytemp">'+round(d.temperature_2m_max[j])+'° / '+round(d.temperature_2m_min[j])+'°</div><div class="dayrain">Pluie '+round(d.precipitation_probability_max[j])+'%</div></div>';}
